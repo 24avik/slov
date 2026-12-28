@@ -19,7 +19,7 @@ pub fn emit_x86_64_linux(p:&Program,t:&TypedProgram)->String{
    Type::Bool=>o.push_str("  test %rax, %rax\n  lea .Lfalse(%rip), %rsi\n  lea .Ltrue(%rip), %rdx\n  cmovne %rdx, %rsi\n  lea .Lfmt_s(%rip), %rdi\n  xor %eax, %eax\n  call printf@PLT\n")
   }}
  }}
- o.push_str("  xor %eax, %eax\n  leave\n  ret\n.Lslov_overflow:\n  lea .Loverflow_msg(%rip), %rdi\n  call puts@PLT\n  mov $1, %edi\n  call exit@PLT\n.Lslov_divzero:\n  lea .Ldivzero_msg(%rip), %rdi\n  call puts@PLT\n  mov $1, %edi\n  call exit@PLT\n.section .note.GNU-stack,\"\",@progbits\n");o
+ o.push_str("  xor %eax, %eax\n  leave\n  ret\n.Lslov_overflow:\n  and $-16, %rsp\n  lea .Loverflow_msg(%rip), %rdi\n  call puts@PLT\n  mov $1, %edi\n  call exit@PLT\n.Lslov_divzero:\n  and $-16, %rsp\n  lea .Ldivzero_msg(%rip), %rdi\n  call puts@PLT\n  mov $1, %edi\n  call exit@PLT\n.section .note.GNU-stack,\"\",@progbits\n");o
 }
 fn collect(e:&Expr,v:&mut Vec<String>){match e{Expr::String(s)=>if !v.contains(s){v.push(s.clone())},Expr::Neg(x)=>collect(x,v),Expr::Binary{left,right,..}=>{collect(left,v);collect(right,v)},_=>{}}}
 fn emit(e:&Expr,o:&mut String,offs:&HashMap<String,i32>,strings:&[String]){
