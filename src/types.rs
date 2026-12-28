@@ -9,6 +9,7 @@ pub fn check(p:&Program)->Result<TypedProgram,String>{
   Statement::Binding{name,mutable,value}=>{
    let actual=infer(value,&vars)?;
    if let Some(old)=vars.get(name){
+    if *mutable{return Err(format!("variable '{name}' is already declared"));}
     if !old.mutable{return Err(format!("cannot assign to immutable variable '{name}'; use 'mut'"));}
     if old.ty!=actual{return Err(format!("type mismatch for '{name}': expected {}, found {}",label(old.ty),label(actual)));}
    }else{
