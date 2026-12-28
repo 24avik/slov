@@ -4,7 +4,7 @@
 -->
 
 <p align="center">
-  <img src="docs/assets/slov-logo.svg" alt="SLOV — Write simple. Use less memory. Run fast." width="720">
+  <img src="docs/assets/slov-logo.svg" alt="SLOV — Write simple. Use less memory. Run fast." width="640">
 </p>
 
 <h1 align="center">SLOV</h1>
@@ -37,7 +37,7 @@ SLOV is at an early stage. Its current implementation is intentionally much smal
 ## Project status
 
 | Area | Current status |
-|---|---|
+| :--- | :---: |
 | Language direction | General-purpose, statically typed |
 | Compiler implementation | Rust |
 | Compilation model | Ahead-of-time (AOT) |
@@ -57,7 +57,7 @@ SLOV is at an early stage. Its current implementation is intentionally much smal
 The current compiler prototype supports:
 
 | Feature | Syntax / behaviour | Status |
-|---|---|---|
+| :--- | :--- | :---: |
 | Program entry | `main { ... }` | Implemented |
 | Immutable binding | `value = 42` | Implemented |
 | Mutable binding | `mut count = 0` | Implemented |
@@ -136,7 +136,7 @@ A binding's type is inferred from its initializer. Reassignment must preserve th
 ### Types
 
 | SLOV type | Current representation | Availability |
-|---|---|---|
+| :--- | :--- | :---: |
 | `i64` | Signed 64-bit integer | Implemented |
 | `String` | Static string literal | Literal-only support |
 | `bool` | Boolean value | Implemented |
@@ -147,7 +147,7 @@ A binding's type is inferred from its initializer. Reassignment must preserve th
 ### Operators
 
 | Category | Operators | Current rules |
-|---|---|---|
+| :--- | :--- | :--- |
 | Arithmetic | `+` `-` `*` `/` `%` | Integer operands |
 | Equality | `==` `!=` | Matching integer or boolean operands |
 | Ordering | `<` `<=` `>` `>=` | Integer operands |
@@ -160,7 +160,7 @@ Integer overflow and division by zero take a runtime error path in the current x
 The current native build path is intended for **Linux x86-64**.
 
 | Requirement | Purpose |
-|---|---|
+| :--- | :--- |
 | Rust stable toolchain | Build the SLOV compiler |
 | Cargo | Dependency and build manager |
 | GCC or Clang providing `cc` | Assemble and link generated GNU assembly |
@@ -210,7 +210,7 @@ Run it:
 ### Command reference
 
 | Command | Description |
-|---|---|
+| :--- | :--- |
 | `cargo build` | Build the SLOV compiler |
 | `cargo test` | Run compiler unit tests |
 | `cargo run -- check FILE.slov` | Lex, parse and type-check a source file |
@@ -249,7 +249,7 @@ SLOV source file
 ```
 
 | Compiler component | Responsibility |
-|---|---|
+| :--- | :--- |
 | `src/lexer.rs` | Converts source characters into tokens |
 | `src/parser.rs` | Parses tokens into program and expression structures |
 | `src/types.rs` | Infers basic types and checks bindings and expressions |
@@ -296,7 +296,7 @@ These are project goals, not claims that the current prototype already provides 
 ## Planned language direction
 
 | Area | Long-term direction | Current status |
-|---|---|---|
+| :--- | :--- | :---: |
 | Functions and return values | Simple function declarations and calls | Not implemented |
 | Control flow | `if`, `else`, loops and pattern matching | Not implemented |
 | Type system | Explicit annotations, inference, structs and enums | Partial; basic inference only |
@@ -310,7 +310,7 @@ These are project goals, not claims that the current prototype already provides 
 ## Documentation
 
 | Document | Description |
-|---|---|
+| :--- | :--- |
 | [Language specification draft 0.2](docs/specification-v0.2.md) | Current implemented syntax, types, operators and limitations |
 | [Stage 2 example](examples/stage2.slov) | Small program using current features |
 | [Compiler source](src/) | Lexer, parser, type checker and code generator |
