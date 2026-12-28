@@ -293,6 +293,10 @@ These are project goals, not claims that the current prototype already provides 
 5. **Memory safety by design** — develop an ownership and borrowing model before claiming safe memory management.
 6. **Explicit escape hatches** — reserve unsafe operations for clearly marked `unsafe` regions if and when the feature is implemented.
 
+## Stage 3 design
+
+The next language stage is specified in [Stage 3 design](docs/stage3-design.md). It defines the planned function, lexical-scope, conditional and loop semantics. These features are not yet implemented; the compiler continues to accept only the documented Stage 2 subset.
+
 ## Planned language direction
 
 | Area | Long-term direction | Current status |
