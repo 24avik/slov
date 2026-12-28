@@ -2,30 +2,44 @@
 
 **Write simple. Use less memory. Run fast.**
 
-SLOV is an experimental general-purpose native programming language. This repository contains an early Rust-based compiler prototype targeting Linux x86-64.
+SLOV is an experimental statically typed, ahead-of-time compiled native language. The compiler is written in Rust, but SLOV has its own lexer, parser, type checker and x86-64 code generator. It does not transpile SLOV source into Rust.
 
-## Current prototype
-
-The current parser supports a small `main` block and `print` calls with string literals. The compiler emits GNU x86-64 assembly and uses the system `cc` tool to assemble and link a native executable.
+## Stage 2 features
+- Immutable bindings: `name = expression`
+- Mutable bindings: `mut count = expression`
+- Mutable-variable reassignment
+- Inferred `i64`, `String` and `bool` types
+- Integer arithmetic: `+`, `-`, `*`, `/`, `%`
+- Comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`
+- Parenthesized expressions and unary minus
+- `print(expression)` for integers, strings and booleans
+- Static type checking and runtime checked integer arithmetic
 
 ```slov
 main {
-    print("Hello from SLOV")
+    mut age = 24
+    price = 100
+    quantity = 5
+    total = price * quantity
+    print("SLOV stage 2")
+    print(age)
+    print(total)
+    print(total > 100)
+    age = age + 1
+    print(age)
 }
 ```
 
-## Build
-
-Requires Rust (Cargo) and a C toolchain providing `cc`.
+## Build and run
+Requires Rust/Cargo, GCC or Clang, and Linux x86-64.
 
 ```sh
 cargo build
 cargo test
-cargo run -- check examples/hello.slov
-cargo run -- build examples/hello.slov -o hello
-./hello
+cargo run -- check examples/stage2.slov
+cargo run -- build examples/stage2.slov -o stage2
+./stage2
 ```
 
-## Status and limitations
-
-This is an early prototype, not a complete or memory-safe implementation of the planned language. Variables, expressions, type checking, ownership, borrowing, automatic memory placement, checked arithmetic, ARM64, and non-Linux targets are not implemented yet. See `docs/specification-v0.1.md` for the design direction.
+## Not implemented yet
+Floating-point values, explicit type annotations, functions, control flow, arrays, heap strings, ownership/borrowing, standard library, ARM64 and direct object-file emission. The compiler emits GNU assembly and uses `cc` to assemble and link. This prototype is not yet memory-safe in the Rust-language sense.
