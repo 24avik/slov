@@ -9,7 +9,7 @@ pub fn emit_x86_64_linux(p:&Program,t:&TypedProgram)->String{
  o.push_str(".Loverflow_msg: .asciz \"SLOV runtime error: integer overflow\"\n.Ldivzero_msg: .asciz \"SLOV runtime error: division by zero\"\n");
  let frame=((t.slot_count*8+15)/16)*16;
  o.push_str("\n.section .text\n.globl main\n.type main, @function\nmain:\n  push %rbp\n  mov %rsp, %rbp\n");
- if frame>0{o.push_str(&format!("  sub $\{frame}, %rsp\n"));}
+ if frame>0{o.push_str(&format!("  sub ${}, %rsp\n", frame));}
  let offsets:HashMap<String,i32>=t.variables.iter().map(|(n,v)|(n.clone(),-8*(v.slot as i32+1))).collect();
  for s in &p.statements{match s{
   Statement::Binding{name,value,..}=>{emit(value,&mut o,&offsets,&strings);if let Some(off)=offsets.get(name){o.push_str(&format!("  mov %rax, {off}(%rbp)\n"));}},
