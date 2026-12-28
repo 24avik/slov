@@ -1,0 +1,4 @@
+main {
+    print("Hello from SLOV!")
+    print("This is the first native compiler prototype.")
+}
