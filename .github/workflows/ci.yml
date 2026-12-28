@@ -29,16 +29,16 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build compiler
-        run: cargo build --locked --verbose
+        run: cargo build --verbose
 
       - name: Run unit tests
-        run: cargo test --locked --verbose
+        run: cargo test --verbose
 
       - name: Check stage 2 example
-        run: cargo run --locked -- check examples/stage2.slov
+        run: cargo run -- check examples/stage2.slov
 
       - name: Build native example
-        run: cargo run --locked -- build examples/stage2.slov -o stage2
+        run: cargo run -- build examples/stage2.slov -o stage2
 
       - name: Run native example
         run: ./stage2
