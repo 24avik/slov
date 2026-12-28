@@ -330,6 +330,12 @@ The GitHub Actions workflow is configured to run on pushes to `main` and pull re
 
 A workflow file being present does not itself prove that a run passed. Check the [Actions tab](https://github.com/24avik/slov/actions) for the latest result.
 
+## Security
+
+The compiler forbids unsafe Rust in its own crate, and the build workflow uses read-only repository permissions. Temporary assembly files are created exclusively with restrictive permissions on Unix systems and removed after the native toolchain runs. These measures harden the compiler process; they do not make generated programs memory-safe.
+
+See [SECURITY.md](SECURITY.md) for private vulnerability reporting and the current security scope.
+
 ## Contributing
 
 Contributions, issue reports and design discussions are welcome.
