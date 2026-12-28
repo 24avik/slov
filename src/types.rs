@@ -52,6 +52,16 @@ mod tests {
     }
 
     #[test]
+    fn rejects_duplicate_mutable_declaration() {
+        assert!(check_source("main { mut n = 1 mut n = 2 }").is_err());
+    }
+
+    #[test]
+    fn accepts_reassignment_without_mut_keyword() {
+        assert!(check_source("main { mut n = 1 n = 2 }").is_ok());
+    }
+
+    #[test]
     fn rejects_assignment_to_immutable_binding() {
         assert!(check_source("main { n = 1 n = 2 }").is_err());
     }
