@@ -34,3 +34,40 @@ fn infer(e:&Expr,vars:&HashMap<String,Variable>)->Result<Type,String>{match e{
   }
  }}
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{lexer, parser};
+
+    fn check_source(source: &str) -> Result<TypedProgram, String> {
+        let tokens = lexer::lex(source)?;
+        let program = parser::parse(tokens)?;
+        check(&program)
+    }
+
+    #[test]
+    fn accepts_inferred_types_and_mutable_reassignment() {
+        assert!(check_source("main { mut n = 1 n = n + 2 print(n) }").is_ok());
+    }
+
+    #[test]
+    fn rejects_assignment_to_immutable_binding() {
+        assert!(check_source("main { n = 1 n = 2 }").is_err());
+    }
+
+    #[test]
+    fn rejects_mismatched_assignment() {
+        assert!(check_source("main { mut n = 1 n = \"wrong\" }").is_err());
+    }
+
+    #[test]
+    fn rejects_unknown_variable() {
+        assert!(check_source("main { print(missing) }").is_err());
+    }
+
+    #[test]
+    fn rejects_string_arithmetic() {
+        assert!(check_source("main { print(\"a\" + \"b\") }").is_err());
+    }
+}
