@@ -4,7 +4,7 @@
 -->
 
 <p align="center">
-  <img src="docs/assets/slov-logo.svg" alt="SLOV — Write simple. Use less memory. Run fast." width="640">
+  <img src="docs/assets/slov-logo.svg" alt="SLOV — Write simple. Use less memory. Run fast." width="520" style="max-width: min(100%, 520px); height: auto;">
 </p>
 
 <h1 align="center">SLOV</h1>
