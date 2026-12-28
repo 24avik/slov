@@ -1,0 +1,10 @@
+[package]
+name = "slov"
+version = "0.1.0"
+edition = "2021"
+description = "The SLOV programming language compiler (early prototype)"
+license = "MIT"
+
+[[bin]]
+name = "slov"
+path = "src/main.rs"
