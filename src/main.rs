@@ -15,6 +15,9 @@ use std::{
 
 static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
+#[cfg(unix)]
+use std::os::unix::fs::OpenOptionsExt;
+
 fn usage() {
     eprintln!(
         "SLOV stage 2 compiler\nUsage:\n  slov check <file.slov>\n  slov build <file.slov> [-o output]"
@@ -75,7 +78,12 @@ fn create_temp_assembly(contents: &str) -> Result<PathBuf, String> {
             std::process::id()
         ));
 
-        match OpenOptions::new().write(true).create_new(true).open(&path) {
+        let mut options = OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        options.mode(0o600);
+
+        match options.open(&path) {
             Ok(mut file) => {
                 if let Err(error) = file.write_all(contents.as_bytes()) {
                     let _ = fs::remove_file(&path);
