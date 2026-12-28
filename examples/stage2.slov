@@ -1,0 +1,14 @@
+main {
+    mut age = 24
+    price = 100
+    quantity = 5
+    total = price * quantity
+
+    print("SLOV stage 2")
+    print(age)
+    print(total)
+    print(total > 100)
+
+    age = age + 1
+    print(age)
+}
