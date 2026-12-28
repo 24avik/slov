@@ -1,104 +1,31 @@
 mod codegen;
 mod lexer;
 mod parser;
-
-use std::env;
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-
-fn usage() {
-    eprintln!("SLOV compiler prototype");
-    eprintln!("Usage:");
-    eprintln!("  slov check <source.slov>");
-    eprintln!("  slov build <source.slov> [-o output]");
+mod types;
+use std::{env,fs,path::{Path,PathBuf},process::Command};
+fn usage(){eprintln!("SLOV stage 2 compiler\nUsage: slov check <file.slov> | slov build <file.slov> [-o output]");}
+fn output_path(src:&Path,args:&[String])->PathBuf{
+ if let Some(i)=args.iter().position(|x|x=="-o"){if let Some(v)=args.get(i+1){return PathBuf::from(v);}}
+ let mut p=src.file_stem().unwrap_or_default().to_os_string();#[cfg(windows)]p.push(".exe");PathBuf::from(p)
 }
-
-fn output_path(source: &Path, args: &[String]) -> PathBuf {
-    if let Some(pos) = args.iter().position(|a| a == "-o") {
-        if let Some(value) = args.get(pos + 1) {
-            return PathBuf::from(value);
-        }
-    }
-    let mut path = source.file_stem().unwrap_or_default().to_os_string();
-    #[cfg(windows)]
-    path.push(".exe");
-    PathBuf::from(path)
+fn load(path:&Path)->Result<(parser::Program,types::TypedProgram),String>{
+ let src=fs::read_to_string(path).map_err(|e|format!("could not read {}: {e}",path.display()))?;
+ let p=parser::parse(lexer::lex(&src)?)?;let t=types::check(&p)?;Ok((p,t))
 }
-
-fn compile(source_path: &Path, output: &Path) -> Result<(), String> {
-    let source = fs::read_to_string(source_path)
-        .map_err(|e| format!("could not read {}: {e}", source_path.display()))?;
-
-    let tokens = lexer::lex(&source)?;
-    let program = parser::parse(tokens)?;
-    let assembly = codegen::emit_x86_64_linux(&program);
-
-    let mut asm_path = env::temp_dir();
-    let stem = output.file_name().unwrap_or_default().to_string_lossy();
-    asm_path.push(format!("slov_{}_{}.s", stem, std::process::id()));
-    fs::write(&asm_path, assembly)
-        .map_err(|e| format!("could not write temporary assembly: {e}"))?;
-
-    let result = Command::new("cc")
-        .arg(&asm_path)
-        .arg("-o")
-        .arg(output)
-        .output();
-
-    let _ = fs::remove_file(&asm_path);
-
-    let result = result.map_err(|e| {
-        format!("could not run the system C linker 'cc': {e}. Install GCC or Clang.")
-    })?;
-
-    if !result.status.success() {
-        return Err(format!(
-            "native linking failed:\n{}",
-            String::from_utf8_lossy(&result.stderr)
-        ));
-    }
-    Ok(())
+fn build(src:&Path,out:&Path)->Result<(),String>{
+ let(p,t)=load(src)?;let asm=codegen::emit_x86_64_linux(&p,&t);
+ let mut tmp=env::temp_dir();tmp.push(format!("slov_{}_{}.s",out.file_name().unwrap_or_default().to_string_lossy(),std::process::id()));
+ fs::write(&tmp,asm).map_err(|e|format!("cannot write temporary assembly: {e}"))?;
+ let result=Command::new("cc").arg(&tmp).arg("-o").arg(out).output();let _=fs::remove_file(&tmp);
+ let result=result.map_err(|e|format!("cannot run cc: {e}; install GCC or Clang"))?;
+ if !result.status.success(){return Err(format!("native linking failed:\n{}",String::from_utf8_lossy(&result.stderr)));}Ok(())
 }
-
-fn main() {
-    let args: Vec<String> = env::args().skip(1).collect();
-    if args.len() < 2 {
-        usage();
-        std::process::exit(2);
-    }
-
-    let command = &args[0];
-    let source = Path::new(&args[1]);
-
-    let result = match command.as_str() {
-        "check" => {
-            match fs::read_to_string(source)
-                .map_err(|e| format!("could not read {}: {e}", source.display()))
-                .and_then(|text| lexer::lex(&text))
-                .and_then(parser::parse)
-            {
-                Ok(_) => {
-                    println!("SLOV check passed: {}", source.display());
-                    Ok(())
-                }
-                Err(e) => Err(e),
-            }
-        }
-        "build" => {
-            let output = output_path(source, &args[2..]);
-            compile(source, &output).map(|_| {
-                println!("Built native executable: {}", output.display());
-            })
-        }
-        _ => {
-            usage();
-            Err(format!("unknown command: {command}"))
-        }
-    };
-
-    if let Err(error) = result {
-        eprintln!("error: {error}");
-        std::process::exit(1);
-    }
+fn main(){
+ let a:Vec<String>=env::args().skip(1).collect();if a.len()<2{usage();std::process::exit(2);}
+ let src=Path::new(&a[1]);let result=match a[0].as_str(){
+ "check"=>load(src).map(|_|println!("SLOV check passed: {}",src.display())),
+ "build"=>{let out=output_path(src,&a[2..]);build(src,&out).map(|_|println!("Built native executable: {}",out.display()))},
+ _=>{usage();Err(format!("unknown command: {}",a[0]))}
+ };
+ if let Err(e)=result{eprintln!("error: {e}");std::process::exit(1);}
 }
